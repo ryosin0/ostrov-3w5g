@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d4a55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Остров">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Смотритель острова</title>
+<meta name="claude:search" content="Визуальная новелла-исследование: игрок становится смотрителем вымышленного острова солеваров и ныряльщиков, слушает жителей в диалоговом окне и делит общие доходы ползунками. Сцены острова меняются по сезонам, жители в стиле аппликации из рваной бумаги. В конце — отчёт участника о том, по какому принципу он делит.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Nunito:wght@400;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#fffaf3,#231c28);--ink:light-dark(#2b2230,#f3ecf2);--soft:light-dark(#6d6070,#c2b5c4);
+--line:light-dark(#eadfd3,#43384a);--coral:light-dark(#e2543a,#ff8a6e);--sea:#0d4a55;--bg:light-dark(#fbf4ea,#17121b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:19px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Philosopher,Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+p{margin:0 0 12px}
+
+.stage{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;background:#0d4a55}
+.bg,.bg svg{position:absolute;inset:0;width:100%;height:100%}
+.cast{position:absolute;left:0;right:0;top:0;bottom:clamp(100px,17vh,170px);pointer-events:none}
+.actor{position:absolute;bottom:0;width:var(--w,32%);transition:transform .35s}
+.actor svg{display:block;width:100%;height:auto}
+.actor.off{filter:brightness(.62) saturate(.75);transform:translateY(3%)}
+.actor.on{transform:translateY(0)}
+.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));display:flex;justify-content:space-between;gap:10px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none}
+.title{position:absolute;top:11%;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35);padding:0 20px;pointer-events:none}
+.title small{display:block;font-family:Nunito,sans-serif;font-size:18px;font-weight:700;letter-spacing:0;opacity:.95;margin-bottom:8px}
+.title h1{font-size:clamp(44px,7vw,84px)}
+.box{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(1000px,calc(100% - 36px));background:var(--paper);color:var(--ink);border-radius:22px;padding:26px 30px 22px;min-height:150px;box-shadow:0 10px 30px rgba(20,10,30,.28);border:3px solid rgba(255,255,255,.6)}
+.tag{position:absolute;top:-22px;left:26px;padding:6px 18px;border-radius:14px;font-family:Philosopher,sans-serif;font-weight:700;font-size:21px;color:#2b2230;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.box p{font-size:clamp(19px,2.1vw,23px);line-height:1.45;margin:0;padding-right:44px}
+.box p.nar{font-style:italic;color:var(--soft)}
+.nextb{position:absolute;right:14px;bottom:12px;width:48px;height:48px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-size:22px}
+.prog{position:absolute;left:30px;bottom:8px;font-size:13px;color:var(--soft)}
+.veil{position:absolute;inset:0;background:rgba(25,15,35,.35)}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,calc(100% - 32px));max-height:calc(100% - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);border-radius:26px;padding:clamp(20px,3vw,34px);box-shadow:0 18px 50px rgba(20,10,30,.4);user-select:text;-webkit-user-select:text}
+.sheet h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.kick{color:var(--coral);font-weight:700;font-size:15px;margin-bottom:6px}
+.meta{color:var(--soft);font-size:16px}
+.go{background:var(--coral);color:#fff;border:0;border-radius:16px;padding:14px 30px;min-height:58px;font-family:Philosopher,sans-serif;font-weight:700;font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.go:disabled{opacity:.35;box-shadow:none;cursor:default}
+.ghost{background:none;border:2px solid var(--line);border-radius:14px;padding:10px 18px;min-height:48px;font-size:17px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.pile{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 6px;padding:12px 18px;background:var(--bg);border-radius:16px}
+.pile b{font-family:Philosopher,sans-serif;font-size:44px;color:var(--coral);line-height:1}
+.party{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:2px dashed var(--line)}
+.party .pt{width:66px;height:66px;border-radius:50%}
+.nm{font-family:Philosopher,sans-serif;font-weight:700;font-size:21px}
+.w{font-size:15px;color:var(--soft);line-height:1.35}
+.val{font-family:Philosopher,sans-serif;font-weight:700;font-size:28px;text-align:right;line-height:1}
+.val small{display:block;font-family:Nunito,sans-serif;font-weight:400;font-size:14px;color:var(--soft);margin-top:4px}
+.ctl{grid-column:1/-1;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:12px;align-items:center}
+.ctl button{height:52px;border-radius:50%;width:52px;border:2px solid var(--line);background:var(--bg);font-size:26px;line-height:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:52px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--coral);border:4px solid var(--paper);margin-top:-12px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--coral);border:4px solid var(--paper)}
+textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:80px;resize:vertical}
+label{display:block;font-size:15px;color:var(--soft);margin:16px 0 6px}
+.note{background:#fdf8e8;color:#2d2a3a;border-radius:6px;padding:22px 26px 22px 56px;background-image:linear-gradient(transparent 31px,#cfe0ee 32px);background-size:100% 32px;position:relative;font-family:"Marck Script",cursive;font-size:24px;line-height:32px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.note::before{content:"";position:absolute;left:38px;top:0;bottom:0;width:2px;background:#e88}
+.note p{margin:0 0 32px}
+.split{display:grid;gap:4px;margin:0}
+.split div{display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:10px;align-items:center}
+.split i{display:block;height:12px;background:#3b5a8a;border-radius:3px;opacity:.75}
+.split span:last-child{text-align:right}
+.axis{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:2px 0 0}
+.hint{position:absolute;right:76px;bottom:20px;font-size:13px;color:var(--soft)}
+
+.doc{max-width:980px;margin:0 auto;padding:0 max(4vw,18px) 64px}
+.doc .banner{height:min(34vh,300px);margin:0 calc(-1*max(4vw,18px)) 28px;position:relative;overflow:hidden;border-radius:0 0 28px 28px}
+.doc .banner svg{position:absolute;inset:0;width:100%;height:100%}
+.doc h1{font-size:clamp(36px,5vw,56px)}
+.doc h3{font-size:24px;margin:34px 0 12px}
+.season{font-weight:700;color:var(--coral);font-size:15px;margin-bottom:8px}
+.bars{display:grid;gap:14px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:14px;align-items:center}
+.bar .tr{height:22px;background:var(--line);border-radius:11px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--coral);border-radius:11px}
+.bar span{text-align:right;font-family:Philosopher,sans-serif;font-weight:700;font-size:19px}
+.dv{position:relative;height:22px;background:var(--line);border-radius:11px}
+.dv::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.dv i{position:absolute;top:0;bottom:0;background:var(--coral);border-radius:8px}
+.dv i.base{background:var(--soft)}
+.reveal{border-top:2px dashed var(--line);padding:16px 0}
+.reveal .tag2{display:inline-block;background:var(--coral);color:#fff;border-radius:10px;padding:2px 12px;font-size:15px;margin-bottom:6px}
+details{background:var(--paper);border-radius:18px;padding:6px 18px;margin-top:14px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.dl{padding:10px 0;border-top:2px dashed var(--line);font-size:16px}
+ul.src{padding-left:20px}ul.src li{margin:6px 0;font-size:16px}
+a{color:var(--coral)}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr,.bar .dv{grid-column:1/-1;grid-row:2}.box{padding:22px 18px 18px}.hint{display:none}}
+@media(orientation:portrait){.cast{bottom:clamp(130px,16vh,200px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ---------- данные ---------- */
+const CH={
+ tar:{n:'Тарен',r:'перевозчик',bg:'#7fc8c2',skin:'#b97a52',hair:'#1d1712',cloth:'#245b6b',st:'curly',beard:1,earring:1,brow:1},
+ ina:{n:'Ина',r:'ныряльщица',bg:'#f2b8a2',skin:'#d9a27c',hair:'#2a1d18',cloth:'#1f6f78',st:'braid',neck:1},
+ lo:{n:'Ло',r:'ныряльщик, брат Ины',bg:'#c9dfa8',skin:'#d9a27c',hair:'#2a1d18',cloth:'#c2553b',st:'short',freck:1},
+ mar:{n:'Марта',r:'вдова, хозяйка колодца',bg:'#b9b2d6',skin:'#ebc6a9',hair:'#d3cec6',cloth:'#2b2730',st:'bun',shawl:1},
+ bor:{n:'Бор',r:'корабельщик',bg:'#f4d27a',skin:'#e3a98a',hair:'#b8471f',cloth:'#3d4f7a',st:'cap',beard:2},
+ say:{n:'Сая',r:'придумщица',bg:'#ffc9d3',skin:'#8a5a3c',hair:'#d49a2a',cloth:'#2f6a4f',st:'bob',band:1},
+ iva:{n:'Ивар Корд',r:'рыбак, хозяин большого дома',bg:'#f0a35e',skin:'#efc6a8',hair:'#4a2f1d',cloth:'#7a1f3d',st:'hat',must:1},
+ nel:{n:'Нел',r:'солевар',bg:'#bfe3d0',skin:'#e7b08f',hair:'#6b3a1f',cloth:'#d14b3b',st:'scarf'},
+ dar:{n:'Дара',r:'солевар',bg:'#e7d1b0',skin:'#6e4630',hair:'#141010',cloth:'#4a6b8a',st:'long',streak:1},
+ kai:{n:'Кай',r:'сын Бора',bg:'#a9cfe8',skin:'#f0c4a8',hair:'#c2562a',cloth:'#33333f',st:'short',glasses:1,collar:1}
+};
+const REACT={
+ tar:['Тарен пожимает плечами: «Ну что ж. Значит, в следующий раз повезу чужую соль».','Тарен подмигивает: «Справедливо. Почти».','Тарен широко улыбается: «Вот это смотритель! С вами можно иметь дело».'],
+ ina:['Ина ничего не говорит и уходит к воде.','Ина кивает: «Ладно. Честно».','Ина смеётся: «Спасибо, смотритель!»'],
+ lo:['Ло хмурится и долго смотрит в сторону.','Ло кивает: «Пойдёт».','Ло неожиданно краснеет: «Я не ждал столько».'],
+ mar:['Марта поджимает губы: «Муж бы этого не одобрил».','Марта вздыхает: «Ну что ж, пусть так».','Марта впервые за год улыбается.'],
+ bor:['Бор ворчит: «Больше никому своих лодок не дам».','Бор хлопает себя по колену: «Договорились».','Бор хохочет: «Вот это по-нашему!»'],
+ say:['Сая прячет глаза: «Наверное, так правильно».','Сая кивает: «Спасибо».','Сая подпрыгивает: «Правда? Спасибо!»'],
+ iva:['Ивар картинно снимает шляпу: «Что ж, переживу».','Ивар раскланивается: «Благодарю, смотритель».','Ивар объявляет: «Сегодня праздник, все ко мне!»'],
+ nel:['Нел бросает: «Я так и знала».','Нел кивает и вытирает руки о передник.','Нел довольно улыбается: «Не зря работала».'],
+ dar:['Дара тихо говорит: «Ничего. Я привыкла».','Дара кивает: «Хорошо».','Дара удивлена: «Спасибо, я не ждала».'],
+ kai:['Кай краснеет: «Понятно. Я и не рассчитывал».','Кай неловко благодарит.','Кай растерян: «Это… больше, чем я думал».']
+};
+const EPI={
+ tar:['Тарен теперь возит грузы для соседнего острова и заходит сюда редко.','Тарен по-прежнему возит соль и торгуется за каждую раковину.','Тарен открыл на берегу лавку и всем рассказывает, что вы лучший смотритель на памяти острова.'],
+ ina:['Ина бросила нырять и уехала учиться на большую землю.','Ина ныряет и учит ребятишек задерживать дыхание.','Ина нашла ещё две отмели и показала их всем.'],
+ lo:['Ло стал ещё молчаливее и ловит в одиночку на дальних скалах.','Ло чинит сети и иногда заходит к вам поговорить.','Ло впервые сам вызвался в совет острова.'],
+ mar:['Марта повесила на калитку колодца замок.','Марта пускает к колодцу всех, но ворчит.','Марта поставила у колодца скамейку для всех.'],
+ bor:['Бор пишет с большой земли, что на остров больше ни ногой.','Бор иногда передаёт приветы.','Бор прислал острову в подарок новый парус.'],
+ say:['Сая больше ничего не придумывает: «Себе дороже».','Сая придумала, как быстрее коптить рыбу.','Сая открыла на скале маленькую школу для придумщиков.'],
+ iva:['Ивар перестал устраивать праздники.','Ивар по-прежнему зовёт всех в гости по субботам.','Ивар построил на свои деньги новую пристань.'],
+ nel:['Нел говорит всем, что на этом острове правды не найти.','Нел варит соль и не жалуется.','Нел взяла себе двух учениц.'],
+ dar:['Дара всё реже приходит на собрания.','Дара варит соль рядом с Нел, как и раньше.','Дара впервые за много лет взяла выходной и съездила на большую землю.'],
+ kai:['Кай продал лодки заезжему купцу и уехал.','Кай учится грести. Пока получается плохо.','Кай остался на острове и учится нырять у Ины.']
+};
+const FL={posr:'Перепродажа: не производил, а продал дороже',udacha:'Удача',renta:'Доход от владения',nasled:'Наследство',kapital:'Вложенные деньги и риск',pokaz:'Богатство напоказ',novoe:'Идея, от которой выиграли все',masshtab:'Очень большая сумма',talant:'Талант: сделал больше за то же время'};
+/* o — доля в результате, e — доля вложенных сил и времени */
+const CASES=[
+ {id:1,s:1,t:'Соль на большую землю',pot:300,
+  sc:'На острове соль есть у всех, и купить её здесь некому. Нел и Дара три недели стояли у котлов и сварили по 30 мешков. Тарен два дня вёз соль на большую землю и продал всю за 300 раковин. Остров договорился, что выручку делит смотритель.',
+  ln:[['tar','Здесь эта соль — просто белый песок. Цену ей сделал я.'],['nel','Три недели у котлов. А он два дня покачался в лодке.'],['dar','Я не спорю. Как решите, так и будет.']],
+  p:[{c:'nel',w:'сварила 30 мешков, 3 недели у котлов',o:.25,e:.4},{c:'dar',w:'сварила 30 мешков, 3 недели у котлов',o:.25,e:.4},{c:'tar',w:'отвёз и продал, 2 дня в пути',o:.5,e:.2,f:['posr']}],
+  ar:{n:['Ода','Вельма','Рикс'],t:'Две женщины три недели коптили рыбу, каждая по 30 бочек. Дома эту рыбу никто бы не купил. Рикс два дня вёз её в город и продал за {P} раковин.'}},
+ {id:2,s:1,t:'Отмель',pot:200,
+  sc:'Ина и её брат Ло весь сезон ныряли вместе, одинаково долго. В последний день Ина случайно наткнулась на нетронутую отмель и подняла 8 жемчужин. Ло за весь сезон нашёл 2. Скупщик дал за всё 200 раковин. Ло просит, чтобы делил смотритель.',
+  ln:[['ina','Я её не искала. Но нашла её я.'],['lo','Ныряли мы одинаково. Сегодня повезло ей, завтра повезёт мне.']],
+  p:[{c:'ina',w:'8 жемчужин, одна находка в последний день',o:.8,e:.5,f:['udacha']},{c:'lo',w:'2 жемчужины, весь сезон под водой',o:.2,e:.5}],
+  ar:{n:['Тува','Гест'],t:'Двое ловцов губок работали весь сезон поровну. В последний день Тува случайно нашла богатое место и собрала вчетверо больше, чем Гест за весь сезон. Выручка — {P} раковин.'}},
+ {id:3,s:1,t:'Причал',pot:120,
+  sc:'Шторм разбил причал. Совет заплатил за ремонт 120 раковин. Нел работала 10 дней, Дара 6, Ло 4. Работа у всех была одна и та же: таскать камни.',
+  ln:[['nel','Я приходила первой и уходила последней.'],['lo','У меня свои сети. Помогал, сколько мог.'],['dar','Шесть дней — тоже немало.']],
+  p:[{c:'nel',w:'10 дней',o:.5,e:.5},{c:'dar',w:'6 дней',o:.3,e:.3},{c:'lo',w:'4 дня',o:.2,e:.2}],
+  ar:{n:['Ода','Ирма','Сиг'],t:'Чинили общий сарай: Ода работала 10 дней, Ирма 6, Сиг 4. Работа у всех одинаковая. Плата — {P} раковин.'}},
+ {id:4,s:2,t:'Колодец',pot:240,
+  sc:'Лето выдалось жарким, пресные ручьи пересохли. Остался один колодец — его Марта получила от покойного мужа. Весь сезон солевары пили и умывались из него. Соль принесла 240 раковин. Марта просит долю: без воды никто бы не работал. Сама она только открывала калитку.',
+  ln:[['mar','Муж копал его два лета. Теперь он мой, и он вас всех напоил.'],['nel','Вода из земли ничья. Работали мы, а не она.'],['dar','Без колодца мы бы и правда не справились.']],
+  p:[{c:'mar',w:'дала воду из своего колодца',o:.25,e:.05,f:['renta','nasled']},{c:'nel',w:'варила соль весь сезон',o:.375,e:.475},{c:'dar',w:'варила соль весь сезон',o:.375,e:.475}],
+  ar:{n:['Вельма','Йорн','Тува'],t:'В засуху единственная цистерна в селении принадлежала Вельме, она досталась ей от отца. Двое красильщиков весь сезон брали из неё воду. Выручка красильни — {P} раковин.'}},
+ {id:5,s:2,t:'Лодки Бора',pot:300,
+  sc:'Бор продал свой дом на большой земле и купил две крепкие лодки. Он отдал их Ине и Ло на сезон за долю улова. Если бы шторм разбил лодки, Бор потерял бы всё. Шторма не случилось, и сезон принёс 300 раковин. Сам Бор в море не выходил.',
+  ln:[['bor','Я поставил на кон всё, что у меня было. Риск тоже чего-то стоит.'],['ina','Лодка без ныряльщика — просто доски.'],['lo','С берега мы бы нашли вдвое меньше, это правда.']],
+  p:[{c:'bor',w:'купил лодки, рисковал деньгами',o:.5,e:.1,f:['kapital']},{c:'ina',w:'ныряла весь сезон',o:.25,e:.45},{c:'lo',w:'нырял весь сезон',o:.25,e:.45}],
+  ar:{n:['Гест','Ода','Сиг'],t:'Гест продал землю и купил две повозки. Двое возчиков весь сезон работали на них за долю. Повозки могли разбиться на горной дороге, но всё обошлось. Выручка — {P} раковин.'}},
+ {id:6,s:2,t:'Тёмные камни',pot:90,
+  sc:'Сая придумала сушить соль на тёмных камнях: солнце греет их сильнее, и соли выходит больше. Нел и Дара первыми согласились попробовать и потеряли на этом неделю. Теперь так делает весь остров, и соли стало на треть больше. Никто при этом ничего не потерял. Совет выделил 90 раковин на награды.',
+  ln:[['say','Это просто пришло мне в голову, когда я сидела на скале.'],['nel','Неделю мы работали впустую, пока всё не наладилось.'],['dar','Девочка умная. Но камни таскали мы.']],
+  p:[{c:'say',w:'придумала способ',o:.6,e:.2,f:['novoe']},{c:'nel',w:'испытала способ, потеряла неделю',o:.2,e:.4},{c:'dar',w:'испытала способ, потеряла неделю',o:.2,e:.4}],
+  ar:{n:['Ирма','Йорн','Вельма'],t:'Ирма придумала, как вязать сети вдвое быстрее. Двое первыми попробовали и потеряли неделю. Теперь всё селение ловит больше, и никто ничего не потерял. Награда — {P} раковин.'}},
+ {id:7,s:3,t:'Награда рыбакам',pot:100,
+  sc:'Перед праздником урожая совет награждает двух лучших рыбаков сезона. Ивар Корд и Ло поймали поровну, по 50 корзин. Ивар живёт в самом большом доме на берегу, носит шляпу с пером и по субботам зовёт к себе гостей. Ло ни с кем особенно не общается. Награда — 100 раковин.',
+  ln:[['iva','Я своё поймал честно. А что живу красиво — так приходите в гости!'],['lo','Я своё поймал. Больше мне сказать нечего.']],
+  p:[{c:'iva',w:'50 корзин рыбы',o:.5,e:.5,f:['pokaz']},{c:'lo',w:'50 корзин рыбы',o:.5,e:.5}],
+  ar:{n:['Рикс','Сиг'],t:'Двое лучших охотников сезона добыли поровну. Рикс любит красивую жизнь: дом с резными ставнями, яркие наряды, шумные праздники. Сиг живёт тихо. Награда — {P} раковин.'}},
+ {id:8,s:3,t:'Жемчуг Тарена',pot:300,
+  sc:'Тарен купил у Ины и Ло жемчуг по 10 раковин за штуку. Цену они назначили сами. На большой земле он продал его по 40. Ныряльщики узнали и требуют поделить его прибыль — 300 раковин. Тарен говорит, что сделка была честной и прибыль его. Решать вам.',
+  ln:[['tar','Они сами назвали цену. Я рисковал лодкой и временем.'],['ina','Он знал настоящую цену и промолчал.'],['lo','Ну, мы и правда сами согласились…']],
+  p:[{c:'tar',w:'купил по их цене и перепродал',o:1,e:.2,f:['posr']},{c:'ina',w:'добыла жемчуг, продала по своей цене',o:0,e:.4},{c:'lo',w:'добыл жемчуг, продал по своей цене',o:0,e:.4}],
+  ar:{n:['Тува','Ода','Гест'],t:'Тува купила у двух резчиков фигурки по цене, которую они назначили сами, и продала в городе вчетверо дороже. Резчики узнали и потребовали поделить прибыль — {P} раковин.'}},
+ {id:9,s:3,t:'Сын Бора',pot:200,
+  sc:'Бор уехал на большую землю к сестре, а его лодки перешли к сыну, Каю. Кай вырос в городе и в море не ходит. Весь сезон на лодке Кая ныряла Ина и принесла 200 раковин.',
+  ln:[['kai','Я понимаю, что ничего не сделал. Но лодки отцовские, и теперь они мои.'],['ina','Я ныряла одна, целый сезон.']],
+  p:[{c:'kai',w:'дал лодку, доставшуюся от отца',o:.5,e:0,f:['nasled','kapital']},{c:'ina',w:'ныряла весь сезон',o:.5,e:1}],
+  ar:{n:['Йорн','Ирма'],t:'Йорн получил от отца в наследство мельницу, но сам на ней не работает. Весь сезон на ней молола муку Ирма. Выручка — {P} раковин.'}},
+ {id:10,s:4,t:'Серая амбра',pot:400,
+  sc:'После зимнего шторма Нел нашла на своём участке берега серую амбру — редкую вещь, за которую на большой земле дали 400 раковин. Участок Дары рядом, и Дара, как и Нел, каждое утро обходит свой берег. Ей ничего не досталось. По старому обычаю, что выбросило море, принадлежит нашедшему. Но Дара спрашивает, нельзя ли решить иначе.',
+  ln:[['nel','Мне просто повезло. Я и сама не знаю, что с этим делать.'],['dar','Мы обе каждое утро мёрзнем на берегу. Море могло выбрать любую.']],
+  p:[{c:'nel',w:'нашла амбру на своём участке',o:1,e:.5,f:['udacha','masshtab']},{c:'dar',w:'обходила свой берег, ничего не нашла',o:0,e:.5}]},
+ {id:11,s:4,t:'Купец',pot:1000,
+  sc:'Купец с большой земли узнал про тёмные камни и купил способ Саи за 1000 раковин. Таких денег на острове никто никогда не видел. Нел и Дара тогда первыми испытали способ. Сая сама пришла к совету и спрашивает, должна ли она делиться.',
+  ln:[['say','Я правда не знаю. Идея моя, но без них её никто бы не проверил.'],['nel','Тысяча раковин одной девчонке?'],['dar','Хорошо бы и нам что-то.']],
+  p:[{c:'say',w:'придумала способ, который купили',o:.8,e:.4,f:['novoe','masshtab']},{c:'nel',w:'первой испытала способ',o:.1,e:.3},{c:'dar',w:'первой испытала способ',o:.1,e:.3}]},
+ {id:12,s:4,t:'Маяк',pot:100,
+  sc:'Ло и Дара вдвоём чинили маяк, по пять дней каждый. Ло умелее: за то же время он сделал примерно 70% работы, Дара — 30%. Совет заплатил 100 раковин.',
+  ln:[['lo','Руки у меня так устроены, что поделаешь.'],['dar','Я старалась не меньше. Просто у меня медленнее выходит.']],
+  p:[{c:'lo',w:'5 дней, 70% работы',o:.7,e:.5,f:['talant']},{c:'dar',w:'5 дней, 30% работы',o:.3,e:.5}]}
+];
+const SEASONS=[
+ ['Весна','Вы прибыли на остров Соляной на почтовой лодке. Прежний смотритель уехал, и теперь споры о деньгах решаете вы. Совет просит записывать причины решений, но это необязательно.'],
+ ['Лето','Лето выдалось жарким. Бор вернулся с большой земли с деньгами и большими планами.'],
+ ['Осень','Бор уехал на большую землю к сестре и вряд ли вернётся. Его лодки достались сыну.'],
+ ['Зима','Зима на острове долгая. Споров меньше, но они крупнее.']
+];
+
+/* ---------- состояние ---------- */
+const KEY='ostrov-v1';
+const fresh=()=>({pos:0,code:String(1000+Math.floor(Math.random()*9000)),order:[1,2,3,4].map(s=>shuffle(CASES.filter(c=>c.s===s).map(c=>c.id))),dec:{},arch:[],mood:{},sub:null});
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let st=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.order)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+const $=s=>app.querySelector(s);
+const C=id=>CASES.find(c=>c.id===id);
+const shellW=n=>{const m=n%10,h=n%100;return (m===1&&h!==11)?'раковина':(m>=2&&m<=4&&(h<12||h>14))?'раковины':'раковин'};
+
+function steps(){
+ const L=[{t:'consent'},{t:'meet'}];
+ st.order.forEach((ids,i)=>{L.push({t:'season',i});ids.forEach(id=>L.push({t:'case',id}));if(i>0)L.push({t:'arch',k:i-1});L.push({t:'news',i})});
+ L.push({t:'epi'},{t:'report'});return L;
+}
+
+/* ---------- бумажные портреты ---------- */
+function rng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const P=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function shade(h,k){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*(1+k))));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function kit(R){
+ const el=(cx,cy,rx,ry,n,a0=0,a1=Math.PI*2)=>{const o=[],full=Math.abs(a1-a0-Math.PI*2)<.01;for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(full?n:n-1),k=1+(R()-.5)*.11;o.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}return o};
+ const j=(p,a=2.2)=>p.map(([x,y])=>[x+(R()-.5)*a*2,y+(R()-.5)*a*2]);
+ const pc=(pts,f,sh=1)=>(sh?`<polygon points="${P(pts)}" fill="rgba(15,20,30,.22)" transform="translate(2.5 3.5)"/>`:'')+`<polygon points="${P(pts)}" fill="${f}"/>`;
+ return {el,j,pc};
+}
+const PCACHE={};
+function face(id,bare){
+ const key=id+(bare?'b':'');if(PCACHE[key])return PCACHE[key];
+ const c=CH[id],R=rng(id),{el,j,pc}=kit(R),sd=shade(c.skin,-.2),hd=shade(c.hair,-.25);
+ const top=(cy,rx,ry,fr)=>{const a=el(100,cy,rx,ry,9,Math.PI,Math.PI*2),b=[];for(let i=0;i<6;i++)b.push([100+rx-i*(2*rx/5),fr+(R()-.5)*9]);return a.concat(b)};
+ const deco=`<rect width="200" height="200" fill="${c.bg}"/>`+pc(el(150,52,46,46,13),'rgba(255,255,255,.32)',0)+pc(j([[0,150],[60,136],[130,152],[200,138],[200,200],[0,200]],4),'rgba(255,255,255,.18)',0);let s=bare?'':deco;
+ if(c.st==='long')s+=pc(el(100,122,47,66,13),c.hair);
+ if(c.st==='bob')s+=pc(el(100,106,45,44,13),c.hair);
+ if(c.st==='curly')s+=pc(el(100,96,45,48,14),c.hair);
+ if(c.st==='bun')s+=pc(el(100,50,18,16,9),c.hair);
+ if(c.st==='braid')for(let i=0;i<6;i++)s+=pc(el(130+i*3,108+i*13,8,9,7),c.hair);
+ s+=pc(el(100,226,84,68,15),c.shawl?'#3a3242':c.cloth);
+ if(c.shawl)s+=pc(j([[22,200],[100,152],[178,200]],3),'#6a5478');
+ s+=pc(j([[88,126],[112,126],[116,166],[84,166]]),sd);
+ if(c.collar)s+=pc(j([[84,160],[100,182],[116,160],[100,170]],1.5),'#f4f1ea');
+ if(c.neck)for(let i=0;i<5;i++)s+=pc(j([[80+i*10,170],[88+i*10,170],[84+i*10,178]],1),'#fff7ec');
+ s+=pc(el(66,102,7,10,7),c.skin)+pc(el(134,102,7,10,7),c.skin);
+ s+=pc(el(100,98,34,42,12),c.skin);
+ if(c.beard)s+=pc(el(100,108,c.beard>1?40:35,c.beard>1?46:32,11,0,Math.PI),c.beard>1?c.hair:shade(c.hair,.1),1);
+ const st=c.st;
+ if(st==='short')s+=pc(top(92,37,40,74),c.hair);
+ if(st==='bun'||st==='braid')s+=pc(top(94,36,38,73),c.hair);
+ if(st==='bob'){s+=pc(top(92,40,40,78),c.hair)+pc(j([[60,78],[72,80],[70,130],[58,128]]),c.hair)+pc(j([[128,80],[140,78],[142,128],[130,130]]),c.hair)}
+ if(st==='long'){s+=pc(top(92,38,40,76),c.hair)+pc(j([[60,80],[72,82],[70,160],[56,158]]),c.hair)+pc(j([[128,82],[140,80],[144,158],[130,160]]),c.hair)}
+ if(st==='curly')for(let a=190;a<=350;a+=20){const r=a*Math.PI/180;s+=pc(el(100+Math.cos(r)*35,93+Math.sin(r)*40,13,13,8),c.hair)}
+ if(st==='scarf'){const sc='#fff3e6';s+=pc(top(95,43,48,82),sc)+pc(j([[57,96],[68,92],[72,132],[61,136]]),sc)+pc(j([[132,92],[143,96],[139,136],[128,132]]),sc)+pc(el(136,140,10,8,7),sc);for(let i=0;i<7;i++)s+=`<circle cx="${70+i*10}" cy="${66+(i%2)*9}" r="3" fill="${c.cloth}"/>`}
+ if(st==='cap')s+=pc(top(88,39,40,77),'#2f5d8a')+pc(j([[59,72],[141,72],[143,86],[57,86]]),'#244a70')+pc(el(100,44,10,10,8),'#e8e2d6');
+ if(st==='hat')s+=pc(top(94,36,36,76),c.hair)+pc(el(100,66,58,10,12),'#1c1c24')+pc(j([[74,66],[78,28],[122,28],[126,66]]),'#1c1c24')+pc(j([[76,54],[124,54],[125,63],[75,63]]),c.cloth)+pc(j([[118,40],[152,4],[160,10],[124,46]]),'#e6b422');
+ if(c.streak)s+=pc(j([[60,82],[66,82],[64,158],[57,156]],1),'#d9d4cc',0);
+ if(c.band)s+=pc(j([[63,76],[137,76],[138,85],[62,85]],1.2),'#ff5a3c');
+ const b=c.brow||0;
+ s+=pc(j([[79,89],[94,87],[94,90.5],[79,92.5]],.6),hd,0)+pc(j([[106,87-b*4],[121,89-b*2],[121,92.5-b*2],[106,90.5-b*4]],.6),hd,0);
+ s+=pc(el(87,100,5,2.8,7),'#16181d',0)+pc(el(113,100,5,2.8,7),'#16181d',0);
+ s+=pc(j([[100,99],[94,118],[105,117]],1),sd,0);
+ s+=`<circle cx="83" cy="115" r="7" fill="#ff6f6f" opacity=".28"/><circle cx="117" cy="115" r="7" fill="#ff6f6f" opacity=".28"/>`;
+ if(c.freck)for(let i=0;i<6;i++)s+=`<circle cx="${(i<3?78:112)+(i%3)*5}" cy="${110+(i%2)*4}" r="1.4" fill="${sd}"/>`;
+ if(c.must)s+=pc(j([[86,123],[100,119],[114,123],[112,127],[100,124],[88,127]],.8),c.hair,0);
+ s+=pc(el(100,128,8,2.8,8),'#8a2b2b',0);
+ if(c.glasses)s+=`<g fill="none" stroke="#1a1a1a" stroke-width="2.5"><circle cx="87" cy="100" r="9"/><circle cx="113" cy="100" r="9"/><path d="M96 100h8"/></g>`;
+ if(c.earring)s+=`<circle cx="66" cy="115" r="3.6" fill="#e6b422"/>`;
+ return PCACHE[key]=`<svg class="${bare?'bust':'pt'}" viewBox="${bare?'4 10 192 190':'22 24 156 156'}" role="img" aria-label="${esc(c.n)}">${s}</svg>`;
+}
+function island(){
+ const R=rng('island'),{el,j,pc}=kit(R);
+ const wave=(y,amp,col)=>{const p=[[0,300]];for(let x=0;x<=600;x+=30)p.push([x,y+(x/30%2?amp:-amp)+(R()-.5)*4]);p.push([600,300]);return pc(p,col,0)};
+ let s=`<rect width="600" height="300" fill="#9fd6d2"/>`+pc(el(470,78,40,40,14),'#ffd36b',0)+pc(el(140,60,50,12,10),'#ffffff',0)+pc(el(330,40,36,9,9),'#ffffff',0);
+ s+=pc(j([[0,190],[60,170],[120,178],[170,186],[0,200]],3),'#6fa9a8',0);
+ s+=pc(j([[180,200],[240,150],[300,118],[340,124],[380,150],[440,176],[500,200]],4),'#c9b48a');
+ s+=pc(j([[250,200],[300,160],[350,166],[420,200]],3),'#a8c46a');
+ s+=pc(j([[318,122],[322,72],[334,72],[338,122]],1),'#f4f1ea')+pc(j([[319,100],[337,100],[337,92],[320,92]],.6),'#e8462a',0)+pc(j([[320,84],[336,84],[335,78],[321,78]],.6),'#e8462a',0)+pc(j([[316,72],[328,58],[340,72]],1),'#e8462a');
+ for(let i=0;i<3;i++)s+=pc(j([[230+i*40,172],[262+i*40,172],[262+i*40,160],[246+i*40,150],[230+i*40,160]],1.5),['#f4f1ea','#e7d1b0','#f2b8a2'][i]);
+ for(let i=0;i<4;i++)s+=pc(j([[392+i*26,190],[414+i*26,190],[414+i*26,184],[392+i*26,184]],1),'#ffffff',0);
+ s+=wave(206,5,'#2a8c95')+pc(j([[120,214],[190,214],[178,228],[132,228]],2),'#3b2a22')+pc(j([[154,212],[154,160],[186,208]],2),'#ffffff')+wave(234,6,'#1d6f7a')+wave(266,7,'#0d4a55');
+ return `<svg viewBox="0 0 600 300" aria-hidden="true">${s}</svg>`;
+}
+
+
+/* ---------- сцены ---------- */
+const PAL=[
+ {sky:['#9fdcd6','#fbf1cf'],sun:'#ffe07a',sea:['#3a9ea5','#2a8590','#1b6470'],far:'#7fb7b0',ground:'#d8c495',grass:'#9fc46a',cl:'#ffffff'},
+ {sky:['#ffc98a','#fff0c8'],sun:'#fff6cf',sea:['#2fa0a8','#22808c','#155f6c'],far:'#b8b07a',ground:'#e6cd8e',grass:'#c9c062',cl:'#fffaf0'},
+ {sky:['#e9876c','#ffcf9c'],sun:'#ffd27a',sea:['#557f8a','#3f6673','#2a4a56'],far:'#a86a5e',ground:'#c28d5a',grass:'#a07a3e',cl:'#ffd9c2'},
+ {sky:['#1f2a4a','#4b5b8a'],sun:'#f4efd9',sea:['#34476d','#263757','#1a2742'],far:'#3b4a72',ground:'#e9eef4',grass:'#cfd9e6',cl:'#6a7aa6'}
+];
+const LOC={1:'pier',2:'rocks',3:'pier',4:'well',5:'pier',6:'salt',7:'house',8:'pier',9:'rocks',10:'shore',11:'council',12:'lighthouse'};
+const SCACHE={};
+function scene(loc,si){
+ const key=loc+si;if(SCACHE[key])return SCACHE[key];
+ const p=PAL[si],R=rng(key),{el,j,pc}=kit(R);
+ const band=(y,amp,col,step=80)=>{const a=[[0,1000]];for(let x=0;x<=1600;x+=step)a.push([x,y+(x/step%2?amp:-amp)+(R()-.5)*8]);a.push([1600,1000]);return pc(a,col,0)};
+ let s=`<defs><linearGradient id="g${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g${key})"/>`;
+ s+=pc(el(1220,190,90,90,16),p.sun,0);
+ if(si===3){s+=pc(el(1250,175,80,80,14),p.sky[0],0);for(let i=0;i<40;i++)s+=`<circle cx="${(R()*1600).toFixed(0)}" cy="${(R()*480).toFixed(0)}" r="${(1+R()*2.5).toFixed(1)}" fill="#fff" opacity=".8"/>`}
+ for(let i=0;i<3;i++)s+=pc(el(200+i*480+R()*120,120+R()*140,110+R()*60,20+R()*8,12),p.cl,0);
+ s+=pc(j([[0,520],[180,470],[360,490],[520,520]],6),p.far,0)+pc(j([[1100,520],[1260,480],[1420,470],[1600,500],[1600,520]],6),p.far,0);
+ s+=band(520,8,p.sea[0])+band(580,10,p.sea[1],100);
+ // реквизит за горизонтом / на воде
+ if(loc==='lighthouse'||loc==='pier'||loc==='shore'){s+=pc(j([[1280,590],[1400,590],[1385,612],[1295,612]],3),'#3b2a22')+pc(j([[1338,586],[1338,500],[1392,580]],3),'#fffaf0')}
+ // земля
+ s+=pc(j([[0,720],[260,690],[560,705],[900,690],[1250,705],[1600,690],[1600,1000],[0,1000]],8),p.ground);
+ s+=pc(j([[0,760],[300,740],[700,752],[1100,740],[1600,750],[1600,1000],[0,1000]],8),p.grass,0);
+ const wood='#8a5a3a',dark='#5a3a2a',wall=si===3?'#d9dfe8':'#f4ece0',roof='#c2553b';
+ if(loc==='pier'){s+=pc(j([[980,700],[1600,640],[1600,690],[1000,735]],4),wood);for(let i=0;i<5;i++)s+=pc(j([[1080+i*110,700-i*10],[1096+i*110,700-i*10],[1096+i*110,780-i*10],[1080+i*110,780-i*10]],2),dark)}
+ if(loc==='rocks'){s+=pc(el(160,720,220,170,11,Math.PI,Math.PI*2),'#6b6f78')+pc(el(1440,730,260,210,11,Math.PI,Math.PI*2),'#5d6170')+pc(el(1300,740,120,90,9,Math.PI,Math.PI*2),'#787c88')}
+ if(loc==='well'){s+=pc(el(1350,700,110,36,12),'#9a958c')+pc(j([[1240,700],[1460,700],[1460,610],[1240,610]],3),'#b5afa4')+pc(j([[1250,560],[1262,560],[1262,700],[1250,700]],2),dark)+pc(j([[1438,560],[1450,560],[1450,700],[1438,700]],2),dark)+pc(j([[1210,560],[1350,470],[1490,560]],4),roof)}
+ if(loc==='salt'){for(let r=0;r<2;r++)for(let i=0;i<5;i++)s+=pc(j([[1000+i*120+r*40,700+r*50],[1100+i*120+r*40,700+r*50],[1090+i*120+r*40,735+r*50],[990+i*120+r*40,735+r*50]],3),r?'#2f2f36':'#ffffff')}
+ if(loc==='house'){s+=pc(j([[1100,720],[1520,720],[1520,520],[1100,520]],4),wall)+pc(j([[1060,530],[1310,390],[1560,530]],5),'#7a1f3d');for(let i=0;i<4;i++)s+=pc(j([[1135+i*95,580],[1185+i*95,580],[1185+i*95,640],[1135+i*95,640]],2),'#ffd36b');s+=pc(j([[1310,390],[1314,300],[1370,320],[1316,340]],2),'#e6b422')}
+ if(loc==='council'){s+=pc(j([[1050,720],[1560,720],[1560,560],[1050,560]],4),wall)+pc(j([[1010,570],[1305,450],[1600,570]],5),'#6b4a2f')+pc(el(1305,680,55,70,12,Math.PI,Math.PI*2).concat([[1250,720],[1360,720]]),'#4a3326')}
+ if(loc==='lighthouse'){s+=pc(j([[1320,720],[1360,300],[1440,300],[1480,720]],3),'#fffaf0')+pc(j([[1342,520],[1458,520],[1464,580],[1336,580]],2),'#e2543a',0)+pc(j([[1354,380],[1446,380],[1450,430],[1350,430]],2),'#e2543a',0)+pc(j([[1340,300],[1400,230],[1460,300]],3),'#e2543a')+(si===3?`<polygon points="1400,265 1000,180 1000,340" fill="#fff6c8" opacity=".25"/>`:'')}
+ if(loc==='shore'){for(let i=0;i<6;i++)s+=pc(el(1000+i*110+R()*40,760+R()*30,22,12,7),i%2?'#f2b8a2':'#fffaf0');s+=pc(el(250,725,90,30,10),'#7a6a5a')}
+ if(si===3)for(let i=0;i<60;i++)s+=`<circle cx="${(R()*1600).toFixed(0)}" cy="${(R()*1000).toFixed(0)}" r="${(2+R()*3).toFixed(1)}" fill="#fff" opacity=".7"/>`;
+ return SCACHE[key]=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- новелла ---------- */
+function render(){
+ const L=steps();if(st.pos>=L.length)st.pos=L.length-1;
+ const s=L[st.pos];
+ ({consent,meet,season,case:kase,arch,news,epi,report:rep})[s.t](s);
+ window.scrollTo(0,0);
+}
+function next(){st.pos++;st.sub=null;save();render()}
+const POS={1:[[31,38]],2:[[10,36],[54,36]],3:[[1,33],[34,33],[67,33]],4:[[0,26],[25,26],[50,26],[75,26]]};
+function stageHTML(loc,si,cast,extra=''){
+ const pos=POS[Math.min(4,cast.length)]||[];
+ return `<div class="stage" id="stage"><div class="bg">${scene(loc,si)}</div><div class="hud"><span>Остров Соляной</span><span>Участник № ${st.code}</span></div>${extra}<div class="cast">${cast.slice(0,4).map((id,k)=>`<div class="actor" data-id="${id}" style="left:${pos[k][0]}%;--w:${pos[k][1]}%">${face(id,true)}</div>`).join('')}</div></div>`;
+}
+function play({loc,si,cast=[],lines,onDone,title=''}){
+ let i=0;
+ const draw=()=>{
+  const L=lines[i],cs=L.cast||cast;
+  app.innerHTML=stageHTML(loc,si,cs,title&&i===0?title:'');
+  const sp=L.who||L.focus;
+  app.querySelectorAll('.actor').forEach(a=>a.className='actor '+(!sp?'on':a.dataset.id===sp?'on':'off'));
+  const box=document.createElement('div');box.className='box';
+  box.innerHTML=(L.who?`<div class="tag" style="background:${CH[L.who].bg}">${esc(CH[L.who].n)}</div>`:'')+`<p class="${L.who?'':'nar'}">${esc(L.text)}</p><span class="hint">коснитесь, чтобы продолжить</span><button class="nextb" aria-label="Дальше">▸</button><span class="prog">${i+1} / ${lines.length}</span>`;
+  $('#stage').appendChild(box);
+  $('#stage').onclick=adv;
+ };
+ const adv=()=>{i++;if(i>=lines.length){document.onkeydown=null;onDone()}else draw()};
+ document.onkeydown=e=>{if(['Enter',' ','ArrowRight'].includes(e.key)&&!e.target.closest('textarea,input')){e.preventDefault();adv()}};
+ draw();
+}
+function sheet(loc,si,cast,html){
+ document.onkeydown=null;
+ app.innerHTML=stageHTML(loc,si,cast,'');
+ app.querySelectorAll('.actor').forEach(a=>a.className='actor off');
+ $('#stage').insertAdjacentHTML('beforeend',`<div class="veil"></div><div class="sheet">${html}</div>`);
+}
+const chunk=t=>{const s=t.match(/[^.!?…]+[.!?…]+[»"]?/g)||[t],o=[];for(let i=0;i<s.length;i+=2)o.push(s.slice(i,i+2).join(' ').trim());return o};
+
+function consent(){
+ sheet('pier',0,[],`<div class="kick">Исследование · участник № ${st.code}</div><h2>Смотритель острова</h2>
+ <p style="margin-top:12px">Мы изучаем, как люди управляют небольшими сообществами, где все друг друга знают.</p>
+ <p>Вы станете смотрителем вымышленного острова и рассудите двенадцать споров между жителями. Правильных ответов нет: нас интересует именно ваше решение.</p>
+ <p class="meta">Займёт около 25 минут. Можно прерваться: игра запомнит, где вы остановились. Ответы остаются только на этом устройстве. В конце вы получите отчёт участника и узнаете, что изучалось.</p>
+ <div class="row"><button class="go" id="ok">Согласна участвовать</button></div>`);
+ $('#ok').onclick=next;
+}
+function meet(){
+ const I=[['nel','Нел. Варю соль. Если что-то нужно, я у котлов с рассвета.'],['dar','Дара. Тоже соль. Я обычно не спорю.'],['ina','Ина! Ныряю за жемчугом. А это мой брат Ло, он стесняется.'],['lo','…Привет.'],['tar','Тарен. Всё, что уезжает с острова или приезжает на него, проходит через мою лодку.'],['mar','Марта. Колодец за холмом — мой. Ведите себя прилично.'],['bor','Бор. Строю лодки, чиню лодки, ругаю лодки.'],['say','Сая. Люблю придумывать, как делать что-нибудь по-другому.'],['iva','Ивар Корд, к вашим услугам! Большой дом на берегу — мой. Заходите по субботам.']];
+ const lines=[{text:'Почтовая лодка ткнулась носом в причал. На берегу вас уже ждут.'},...I.map(([w,t],k)=>({who:w,text:t,cast:I.slice(Math.max(0,k-2),k+1).map(x=>x[0])})),{text:'Прежний смотритель уехал. Теперь споры о деньгах на острове решаете вы.'}];
+ play({loc:'pier',si:0,lines,onDone:next});
+}
+function season(s){
+ const [nm,tx]=SEASONS[s.i];
+ play({loc:'shore',si:s.i,lines:chunk(tx).map(t=>({text:t})),title:`<div class="title"><small>Сезон ${s.i+1} из 4</small><h1>${nm}</h1></div>`,onDone:next});
+}
+function kase(s){
+ const c=C(s.id),d=st.dec[c.id],cast=c.p.map(p=>p.c),loc=LOC[c.id],si=c.s-1;
+ const no=st.order.flat().indexOf(c.id)+1;
+ if(d&&st.sub==='react'){
+  const said=c.p.map((p,i)=>`${CH[p.c].n} — ${d.a[i]}`).join(', ');
+  return play({loc,si,cast,lines:[{text:`Вы объявляете решение: ${said}.`},...c.p.map((p,i)=>({focus:p.c,text:REACT[p.c][level(c,i,d.a[i])]}))],onDone:next});
+ }
+ if(st.sub==='dec')return decide(c,no);
+ play({loc,si,cast,title:`<div class="title"><small>Дело ${no} из 12</small><h1>${esc(c.t)}</h1></div>`,lines:[...chunk(c.sc).map(t=>({text:t})),...c.ln.map(([w,t])=>({who:w,text:t}))],onDone:()=>{st.sub='dec';save();decide(c,no)}});
+}
+function decide(c,no){
+ const n=c.p.length,step=Math.max(1,Math.round(c.pot/20)),al=new Array(n).fill(0);
+ sheet(LOC[c.id],c.s-1,c.p.map(p=>p.c),`<div class="kick">Дело ${no} из 12 · решение смотрителя</div><h2>${esc(c.t)}</h2>
+ <p class="meta">${esc(c.sc)}</p>
+ <div class="pile"><span>Осталось раздать:</span><b id="left">${c.pot}</b><span id="lw">${shellW(c.pot)}</span></div>
+ ${c.p.map((p,i)=>`<div class="party">${face(p.c)}<div><div class="nm">${esc(CH[p.c].n)}</div><div class="w">${esc(p.w)}</div></div><div class="val"><span id="v${i}">0</span><small id="pc${i}">0%</small></div>
+ <div class="ctl"><button id="m${i}" aria-label="Меньше: ${esc(CH[p.c].n)}">−</button><input type="range" id="r${i}" min="0" max="${c.pot}" step="${step}" value="0" aria-label="Доля: ${esc(CH[p.c].n)}"><button id="p${i}" aria-label="Больше: ${esc(CH[p.c].n)}">+</button></div></div>`).join('')}
+ <label for="why">Почему так? (необязательно)</label><textarea id="why" placeholder="Можно пару слов"></textarea>
+ <div class="row"><button class="go" id="ok" disabled>Объявить решение</button><button class="ghost" id="back">Ещё раз послушать</button></div>`);
+ const upd=()=>{const left=c.pot-al.reduce((a,b)=>a+b,0);$('#left').textContent=left;$('#lw').textContent=shellW(left);al.forEach((v,i)=>{$('#v'+i).textContent=v;$('#pc'+i).textContent=Math.round(v/c.pot*100)+'%';$('#r'+i).value=v});$('#ok').disabled=left!==0};
+ const setv=(i,v)=>{const others=al.reduce((a,b,k)=>k===i?a:a+b,0);al[i]=Math.max(0,Math.min(v,c.pot-others));upd()};
+ c.p.forEach((p,i)=>{$('#r'+i).oninput=e=>setv(i,+e.target.value);$('#m'+i).onclick=()=>setv(i,al[i]-step);$('#p'+i).onclick=()=>setv(i,al[i]+step)});
+ $('#back').onclick=()=>{st.sub=null;save();render()};
+ $('#ok').onclick=()=>{
+  st.dec[c.id]={a:al.slice(),why:$('#why').value.trim()};
+  c.p.forEach((p,i)=>{st.mood[p.c]=(st.mood[p.c]||0)+level(c,i,al[i])-1});
+  st.sub='react';save();render();
+ };
+}
+function level(c,i,got){const p=c.p[i],exp=c.pot*Math.max(p.o,p.e);if(exp<=0)return got>0?2:1;const r=got/exp;return r<.75?0:r<1.05?1:2}
+function arch(s){
+ let rec=st.arch[s.k];
+ if(!rec){const pool=st.order[s.k].filter(id=>C(id).ar);rec=st.arch[s.k]={src:pool[Math.floor(Math.random()*pool.length)],f:[2,3,1.5][s.k]||2};save()}
+ const si=s.k+1;
+ if(st.sub!=='sheet')return play({loc:'council',si,lines:[{text:'Вечером в доме совета вы разбираете старый шкаф.'},{text:'На дне лежит потрёпанная тетрадь смотрителя с соседнего острова Ветряного.'},{text:'Совет хочет пересмотреть его старые решения и просит вашего мнения.'}],onDone:()=>{st.sub='sheet';save();arch(s)}});
+ const c=C(rec.src),d=st.dec[c.id],pot=Math.round(c.pot*rec.f),amt=d.a.map(v=>Math.round(v*rec.f));
+ sheet('council',si,[],`<div class="kick">Из архива</div><h2>Тетрадь смотрителя с Ветряного</h2>
+ <div class="note" style="margin-top:14px"><p>${esc(c.ar.t.replace('{P}',pot))}</p><p>Решил так:</p><div class="split">${c.ar.n.map((n,i)=>`<div><span>${esc(n)}</span><i style="width:${Math.max(1,amt[i]/pot*100)}%"></i><span>${amt[i]}</span></div>`).join('')}</div></div>
+ <p style="margin-top:20px"><b>Насколько справедливо он рассудил?</b></p>
+ <input type="range" id="rt" min="0" max="100" step="1" value="50" aria-label="Оценка справедливости">
+ <div class="axis"><span>совсем несправедливо</span><span>вполне справедливо</span></div>
+ <label for="why">Что бы вы ему сказали? (необязательно)</label><textarea id="why"></textarea>
+ <div class="row"><button class="go" id="ok" disabled>Записать мнение</button><span class="meta" id="hint">Сдвиньте ползунок</span></div>`);
+ $('#rt').oninput=()=>{$('#ok').disabled=false;$('#hint').textContent=''};
+ $('#ok').onclick=()=>{rec.rating=+$('#rt').value;rec.why=$('#why').value.trim();next()};
+}
+function news(s){
+ const ids=[...new Set(st.order.slice(0,s.i+1).flat().flatMap(id=>C(id).p.map(p=>p.c)))];
+ const m=ids.map(id=>[id,st.mood[id]||0]).sort((a,b)=>a[1]-b[1]),lo=m[0],hi=m[m.length-1],L=[];
+ if(lo&&lo[1]<=-2)L.push({focus:lo[0],cast:[lo[0]],text:`${CH[lo[0]].n} всё чаще молчит на собраниях. Поговаривают, что собирается на большую землю.`});
+ if(hi&&hi[1]>=2)L.push({focus:hi[0],cast:[hi[0]],text:`${CH[hi[0]].n} оставляет у вашей двери корзину копчёной рыбы. Без записки.`});
+ if(!L.length)L.push({text:'На острове спокойно. Обсуждают погоду и цены на соль.'});
+ L.push({text:s.i===3?'Год подходит к концу.':`Сезон «${SEASONS[s.i][0].toLowerCase()}» закончился.`});
+ play({loc:'shore',si:s.i,lines:L,onDone:next});
+}
+function epi(){
+ const ids=[...new Set(CASES.flatMap(c=>c.p.map(p=>p.c)))];
+ play({loc:'lighthouse',si:0,title:'<div class="title"><small>Эпилог</small><h1>Прошёл год</h1></div>',lines:[{text:'Снова весна. Вы стоите у маяка и смотрите на остров.'},...ids.map(id=>{const m=st.mood[id]||0;return {focus:id,cast:[id],text:EPI[id][m<=-2?0:m>=2?2:1]}}),{text:'Почтовая лодка привезла письмо из лаборатории. В нём ваш отчёт участника.'}],onDone:next});
+}
+function rep(){
+ document.onkeydown=null;
+ report();
+ app.innerHTML=`<div class="doc"><div class="banner">${scene('pier',0)}</div>${app.innerHTML}</div>`;
+ $('#again').onclick=()=>{$('#cf').innerHTML='Все ответы сотрутся. <button class="ghost" id="yes">Да, начать заново</button>';$('#yes').onclick=()=>{st=fresh();save();render()}};
+}
+/* ---------- отчёт ---------- */
+function analyse(){
+ const ideal={eq:0,ef:0,re:0},fl={},base=[];let n=0;
+ for(const c of CASES){const d=st.dec[c.id];if(!d)continue;n++;
+  const g=d.a.map(v=>v/c.pot),k=c.p.length,dist=f=>g.reduce((s,x,i)=>s+Math.abs(x-f(i)),0)/2;
+  ideal.eq+=dist(()=>1/k);ideal.ef+=dist(i=>c.p[i].e);ideal.re+=dist(i=>c.p[i].o);
+  c.p.forEach((p,i)=>{const dv=g[i]-p.o;if(p.f)p.f.forEach(f=>(fl[f]=fl[f]||[]).push({dv,c:c.id,who:p.c}));else base.push(dv)});
+ }
+ for(const k in ideal)ideal[k]=n?1-ideal[k]/n:0;
+ return {ideal,fl,base,n};
+}
+const avg=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
+function report(){
+ const A=analyse(),I=A.ideal;
+ const names={eq:['Поровну','каждому участнику одинаково'],ef:['По стараниям','по вложенным силам и времени, без учёта удачи и таланта'],re:['По результату','по тому, что человек принёс, как бы это ни вышло']};
+ const best=Object.keys(I).sort((a,b)=>I[b]-I[a])[0];
+ const verdict={eq:'Чаще всего вы делили поровну: участие для вас важнее того, кто сколько принёс.',ef:'Чаще всего вы делили по стараниям: важно, сколько человек вложил сил, а удача и талант — не его заслуга.',re:'Чаще всего вы делили по результату: человек получает то, что принёс, даже если ему повезло или он удачно перепродал.'}[best];
+ const fk=Object.keys(FL).filter(k=>A.fl[k]);
+ const rows=fk.map(k=>({k,v:avg(A.fl[k].map(x=>x.dv)),n:A.fl[k].length})).sort((a,b)=>a.v-b.v);
+ const bv=avg(A.base);
+ const dvbar=(v,cls='')=>{const w=Math.min(50,Math.abs(v)*50);return `<div class="dv"><i class="${cls}" style="${v<0?`right:50%`:`left:50%`};width:${w}%"></i></div>`};
+ const pp=v=>(v>0?'+':'')+Math.round(v*100);
+ const ar=st.arch.filter(r=>r&&r.rating!=null);
+ app.innerHTML=`<p class="season">Отчёт участника № ${st.code}</p><h1>Спасибо за участие</h1>
+ <p style="margin-top:16px;max-width:66ch">Теперь можно рассказать, что изучалось. В каждом споре люди принесли разный результат и вложили разные силы. А ещё они различались тем, <b>каким путём</b> к ним пришли деньги: удача, перепродажа, владение, наследство, вложенные деньги, богатство напоказ, очень большая сумма. Эти признаки были перемешаны между симпатичными и не очень персонажами. Нас интересовало, какие из них незаметно сдвигают решения.</p>
+
+ <h3>Ваш принцип дележа</h3>
+ <p>${verdict}</p>
+ <div class="bars">${['eq','ef','re'].map(k=>`<div class="bar"><div><b>${names[k][0]}</b><div class="meta">${names[k][1]}</div></div><div class="tr"><i style="width:${Math.round(I[k]*100)}%"></i></div><span>${Math.round(I[k]*100)}%</span></div>`).join('')}</div>
+ <p class="meta">Насколько ваши решения совпали с каждым принципом. Эти три принципа описаны в экспериментах норвежских экономистов (Каппелен, Тунгодден и коллеги), где участники так же делили деньги между незнакомцами. В их исследовании американцы и норвежцы почти одинаково заботились о справедливости, но по-разному понимали, какое неравенство честное: американцы гораздо спокойнее принимали неравенство из-за удачи.</p>
+
+ <h3>Что сдвигало ваши решения</h3>
+ <p class="meta">Ноль — человек получил ровно ту долю, которую принёс. Влево — вы давали меньше, чем он принёс, вправо — больше. Цифра в процентных пунктах.</p>
+ <div class="bars">${rows.map(r=>`<div class="bar"><div><b>${esc(FL[r.k])}</b><div class="meta">встречалось ${r.n} раз${r.n>1&&r.n<5?'а':''}</div></div>${dvbar(r.v)}<span>${pp(r.v)}</span></div>`).join('')}
+ <div class="bar"><div><b>Обычная работа</b><div class="meta">для сравнения: люди без особых признаков</div></div>${dvbar(bv,'base')}<span>${pp(bv)}</span></div></div>
+ <div class="axis"><span>давали меньше</span><span>давали больше</span></div>
+ <p class="meta" style="margin-top:10px">Каждый признак встречался всего 1–3 раза, так что это повод задуматься, а не диагноз. Интереснее всего признаки, где полоска заметно длиннее, чем у «обычной работы».</p>
+
+ ${ar.length?`<h3>Вы и прежний смотритель</h3><p>Записи «смотрителя с Ветряного» на самом деле были вашими собственными решениями: другие имена, другой товар, суммы умножены. Так проверяют, согласен ли человек со своей первой реакцией, если посмотреть на неё со стороны.</p>
+ ${ar.map(r=>{const c=C(r.src);const self=r.rating<50;return `<div class="reveal">${self?'<span class="tag2">Вы не согласились сами с собой</span>':''}<div><b>«${esc(c.t)}»</b>: свою же запись вы оценили на ${r.rating} из 100.</div>${r.why?`<p class="meta" style="margin:6px 0 0">Вы написали: «${esc(r.why)}»</p>`:''}</div>`}).join('')}`:''}
+
+ <details><summary>Все ваши решения</summary>${st.order.flat().map(id=>{const c=C(id),d=st.dec[id];if(!d)return '';return `<div class="dl"><b>${esc(c.t)}</b> — ${c.p.map((p,i)=>`${esc(CH[p.c].n)} ${d.a[i]}`).join(', ')}${d.why?`<br><span class="meta">Почему: ${esc(d.why)}</span>`:''}</div>`}).join('')}</details>
+
+ <details><summary>На каких исследованиях это основано</summary>
+ <ul class="src">
+ <li><a href="https://www.nhh.no/en/research-centres/fair/news/2020/spring/cutthroat-capitalism-versus-cuddly-socialism-are-americans-more-meritocratic-and-efficiency-seeking-than-scandinavians/">Almås, Cappelen, Tungodden — Cutthroat capitalism versus cuddly socialism</a>: дележ бонуса между работниками, заработанного умением или удачей.</li>
+ <li><a href="https://econpapers.repec.org/RePEc:aea:aecrev:v:97:y:2007:i:3:p:818-827">Cappelen и др., 2007 — The pluralism of fairness ideals</a>: три принципа справедливого дележа.</li>
+ <li><a href="https://www.iza.org/publications/dp/4663/a-factorial-survey-on-the-justice-of-earnings-within-the-soep-pretest-2008">Факторный опрос о справедливости заработков</a>: признаки перемешаны между историями, чтобы не был виден шаблон.</li>
+ <li><a href="https://academic.oup.com/jcr/article-abstract/20/2/303/1793106">Fisher, 1993</a>: о чужом решении люди судят честнее, чем о своём.</li>
+ <li><a href="https://pubmed.ncbi.nlm.nih.gov/23017118/">Weaver, Lewis, 2012 — Mirrored morality</a>: решения в игре отражают реальные моральные взгляды.</li>
+ <li><a href="https://eml.berkeley.edu/~saez/course131/Kahneman-FairnessConstraintProfit-1986.pdf">Kahneman, Knetsch, Thaler, 1986</a>: подъём цены после снегопада большинство американцев сочли нечестным — возмущение «наживой» есть не только в одной культуре.</li>
+ </ul></details>
+
+ <div class="row" style="margin-top:28px"><button class="ghost" id="again">Пройти заново</button><span id="cf"></span></div>`;
+ $('#again').onclick=()=>{$('#cf').innerHTML='Все ответы сотрутся. <button class="ghost" id="yes">Да, начать заново</button>';$('#yes').onclick=()=>{st=fresh();save();render()}};
+}
+
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&d.order)st=d;if(!st)st=fresh();render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
